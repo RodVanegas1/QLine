@@ -172,7 +172,7 @@ function publicState(forTicketNumber = null) {
     servingElapsedSec: elapsed,
     avgServiceSec: avg,
     waitingCount: waiting.length,
-    tokensRemaining: state.tokens,
+    canTakeTurn: state.tokens > 0,
     nextNumber: state.nextNumber,
     // próximo número en espera (sin nombre)
     nextWaitingNumber: waiting.length ? waiting[0].number : null,
@@ -249,7 +249,7 @@ app.get('/api/state/admin', (req, res) => res.json(adminState()));
 // Unirse a la fila: body { name }
 app.post('/api/join', (req, res) => {
   if (state.tokens <= 0) {
-    return res.status(402).json({ error: 'Se agotaron los tokens. Compra más para continuar.', tokensRemaining: 0 });
+    return res.status(402).json({ error: 'Se agotaron los tokens. Compra más para continuar.', canTakeTurn: false });
   }
   const name = String(req.body?.name || '').trim().slice(0, 60);
   if (!name) return res.status(400).json({ error: 'Nombre requerido' });
