@@ -22,6 +22,12 @@
       <div class="row"><span>👤 Cliente:</span><strong id="servingName">—</strong></div>
       <div class="row"><span>⏳ Promedio / cliente:</span><strong id="avg">—</strong></div>
       <div class="row"><span>🧍 En espera:</span><strong id="waitingCount">0</strong></div>
+      <div class="row"><span>🎟️ Tokens disponibles:</span><strong id="tokensRemaining">500</strong></div>
+      <label class="lbl" for="tokenAmount">Agregar tokens comprados</label>
+      <div class="btnrow">
+        <input id="tokenAmount" type="number" min="1" step="1" value="500" aria-label="Cantidad de tokens a agregar" />
+        <button class="btn" id="btnAddTokens">Agregar</button>
+      </div>
       <div class="btnrow">
         <button class="btn" id="btnPrev">◀ Anterior</button>
         <button class="btn primary" id="btnNext">Siguiente ▶</button>
