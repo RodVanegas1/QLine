@@ -15,7 +15,6 @@ const TLS_PORT = parseInt(process.env.TLS_PORT || '3443', 10);
 const PUBLIC_BASE = String(process.env.PUBLIC_BASE_URL || '').replace(/\/$/, '');
 
 const app = express();
-// Render terminates HTTPS at its proxy; trust forwarded headers for secure QR URLs.
 app.set('trust proxy', 1);
 const httpServer = http.createServer(app);
 const io = new Server({ cors: { origin: '*' } });
@@ -75,6 +74,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- Estado en memoria (suficiente para local; se reinicia con el contenedor) ----------
 const state = {
+  tokens: 500,            // saldo local compartido; un token por turno nuevo
   nextNumber: 1,          // próximo número a asignar
   currentNumber: 0,       // número en atención (0 = nadie aún)
   tickets: [],            // { number, name, status: 'waiting'|'serving'|'done'|'skipped', createdAt, startedAt, finishedAt, durationSec }
@@ -98,6 +98,7 @@ function loadState() {
     if (s && Array.isArray(s.tickets)) {
       state.nextNumber = Number(s.nextNumber) || 1;
       state.currentNumber = Number(s.currentNumber) || 0;
+      if (Number.isSafeInteger(s.tokens) && s.tokens >= 0) state.tokens = s.tokens;
       state.tickets = s.tickets;
       state.started = !!s.started;
       if (s.pushSubs && typeof s.pushSubs === 'object') state.pushSubs = s.pushSubs;
@@ -171,6 +172,7 @@ function publicState(forTicketNumber = null) {
     servingElapsedSec: elapsed,
     avgServiceSec: avg,
     waitingCount: waiting.length,
+    tokensRemaining: state.tokens,
     nextNumber: state.nextNumber,
     // próximo número en espera (sin nombre)
     nextWaitingNumber: waiting.length ? waiting[0].number : null,
@@ -187,6 +189,7 @@ function adminState() {
     currentNumber: state.currentNumber,
     servingElapsedSec: elapsedCurrentSec(),
     avgServiceSec: avgServiceSec(),
+    tokensRemaining: state.tokens,
     nextNumber: state.nextNumber,
     serving: serving ? { number: serving.number, name: serving.name, startedAt: serving.startedAt } : null,
     waiting: waiting.map(t => ({ number: t.number, name: t.name, createdAt: t.createdAt, waitSec: Math.floor((Date.now() - t.createdAt) / 1000) })),
@@ -245,14 +248,29 @@ app.get('/api/state/admin', (req, res) => res.json(adminState()));
 
 // Unirse a la fila: body { name }
 app.post('/api/join', (req, res) => {
+  if (state.tokens <= 0) {
+    return res.status(402).json({ error: 'Se agotaron los tokens. Compra más para continuar.', tokensRemaining: 0 });
+  }
   const name = String(req.body?.name || '').trim().slice(0, 60);
   if (!name) return res.status(400).json({ error: 'Nombre requerido' });
+  state.tokens -= 1;
   const number = state.nextNumber++;
   const ticket = { number, name, status: 'waiting', createdAt: Date.now(), startedAt: null, finishedAt: null, durationSec: null };
   state.tickets.push(ticket);
   state.started = true;
   broadcast();
   res.json({ number, ...publicState(number) });
+});
+
+// Admin: agregar tokens después de una compra o recarga local.
+app.post('/api/admin/tokens/add', (req, res) => {
+  const amount = Number(req.body?.amount);
+  if (!Number.isSafeInteger(amount) || amount < 1 || !Number.isSafeInteger(state.tokens + amount)) {
+    return res.status(400).json({ error: 'Ingresa una cantidad entera de tokens mayor que cero.' });
+  }
+  state.tokens += amount;
+  broadcast();
+  res.json({ ok: true, tokensRemaining: state.tokens });
 });
 
 // Admin: llamar siguiente
