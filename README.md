@@ -38,9 +38,14 @@ Copia `.env.example` a `.env` para personalizar el puerto, la URL pública o las
 
 Las plataformas de despliegue pueden usar almacenamiento efímero. La fila activa y los certificados locales pueden reiniciarse al recrear el servicio; configura un disco persistente si necesitas conservar el estado.
 
+## Tokens locales
+
+La instalación empieza con 500 tokens compartidos. Cada turno nuevo consume uno y el saldo se conserva en `data/state.json`. Al agotarse, la API bloquea nuevos turnos y la página del cliente informa que se deben comprar más. Después de la compra, el cajero puede agregar la cantidad desde el panel. La recarga es manual; no hay pagos integrados.
+
 ## API
 
-- `POST /api/join { "name": "..." }` asigna turno.
+- `POST /api/join { "name": "..." }` asigna turno y consume un token.
+- `POST /api/admin/tokens/add { "amount": 500 }` agrega tokens después de una compra.
 - `GET /api/state/public?ticket=N` devuelve estado sin nombres.
 - `GET /api/state/admin` devuelve estado administrativo.
 - `GET /api/qr?base=...` genera el QR.
