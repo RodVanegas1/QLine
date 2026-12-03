@@ -56,7 +56,10 @@ async function requestWakeLock() {
   } catch {}
 }
 
-socket.on('queue:update', (s) => { if (myTicket) socket.emit('ticket:watch', myTicket); else paintPublic(s); });
+socket.on('queue:update', (s) => {
+  paintPublic(s);
+  if (myTicket) socket.emit('ticket:watch', myTicket);
+});
 socket.on('ticket:update', paintTicket);
 
 function fmtEta(sec) {
@@ -68,10 +71,19 @@ function fmtEta(sec) {
 }
 
 function paintPublic(s) {
-  // sin ticket aún: nada que pintar
+  paintTokenBalance(s.tokensRemaining);
+}
+
+function paintTokenBalance(count) {
+  if (!Number.isFinite(Number(count))) return;
+  const remaining = Number(count);
+  $('tokensRemaining').textContent = remaining;
+  $('tokensEmptyMessage').classList.toggle('hidden', remaining > 0);
+  $('btnJoin').disabled = remaining <= 0;
 }
 
 async function paintTicket(s) {
+  paintTokenBalance(s.tokensRemaining);
   if (!s.mine) return;
   const m = s.mine;
   $('myNum').textContent = '#' + m.number;
@@ -128,8 +140,14 @@ function hideAlerts() { $('nearAlert').classList.add('hidden'); $('goAlert').cla
 $('btnJoin').onclick = async () => {
   const name = $('nameInput').value.trim();
   if (!name) return alert('Escribe tu nombre');
-  const r = await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) }).then(r => r.json());
-  if (r.error) return alert(r.error);
+  const response = await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+  const r = await response.json();
+  if (r.tokensRemaining != null) paintTokenBalance(r.tokensRemaining);
+  if (!response.ok) {
+    if (r.tokensRemaining === 0) $('tokensEmptyMessage').classList.remove('hidden');
+    else alert(r.error || 'No se pudo tomar el turno.');
+    return;
+  }
   myTicket = r.number;
   localStorage.setItem('myTicket', String(myTicket));
   socket.emit('ticket:watch', myTicket);
