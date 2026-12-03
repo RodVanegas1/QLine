@@ -38,4 +38,6 @@ input{ width:100%; padding:12px; border:1px solid var(--line); border-radius:10p
 .brand{ display:flex; align-items:center; gap:12px; }
 .brand h1{ margin:0; }
 .brand p{ margin:0; }
+.token-balance{ text-align:center; font-size:1.1rem; }
+button:disabled{ opacity:.55; cursor:not-allowed; }
 
