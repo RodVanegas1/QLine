@@ -30,6 +30,7 @@ function render(s) {
   $('servingName').textContent = s.serving ? `${s.serving.name} (#${s.serving.number})` : '—';
   $('avg').textContent = fmtLong(s.avgServiceSec);
   $('waitingCount').textContent = s.waiting.length;
+  $('tokensRemaining').textContent = s.tokensRemaining ?? 0;
   $('clock').textContent = new Date(s.serverTime).toLocaleString();
 
   const wl = $('waitingList');
@@ -62,6 +63,16 @@ $('btnPrev').onclick = () => fetch('/api/admin/prev', { method: 'POST' }).then(r
 $('btnDone').onclick = () => fetch('/api/admin/done', { method: 'POST' }).then(r => r.json()).then(render);
 $('btnSkip').onclick = () => fetch('/api/admin/skip', { method: 'POST' }).then(r => r.json()).then(render);
 $('btnReset').onclick = () => { if (confirm('¿Reiniciar fila desde cero?')) fetch('/api/admin/reset', { method: 'POST' }).then(r => r.json()).then(render); };
+$('btnAddTokens').onclick = async () => {
+  const amount = Number($('tokenAmount').value);
+  const response = await fetch('/api/admin/tokens/add', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount }),
+  });
+  const result = await response.json();
+  if (!response.ok) return alert(result.error || 'No se pudieron agregar tokens.');
+  $('tokensRemaining').textContent = result.tokensRemaining;
+};
 
 // --- QR (solo imagen; la config vive en el engranaje ⚙️) ---
 async function loadQr() {
