@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mi turno · qline</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<main class="wrap center">
+  <img src="/logo.svg" alt="qline" class="logo" />
+  <h1>qline · Mi turno</h1>
+
+  <section class="card" id="joinCard">
+    <h2>Ingresa tu nombre para tomar turno</h2>
+    <input id="nameInput" maxlength="60" placeholder="Ej. María" autocomplete="name" />
+    <div class="btnrow center">
+      <button class="btn primary" id="btnJoin">Tomar mi número</button>
+    </div>
+    <p class="muted small">Solo el cajero verá tu nombre. Los demás clientes no ven nombres.</p>
+    <p class="muted small">Activa notificaciones para avisarte cuando se acerque tu turno.</p>
+    <button class="btn ghost" id="btnNotify">🔔 Activar avisos</button>
+  </section>
+
+  <section class="card hidden" id="ticketCard">
+    <div class="ticketnum"><span>Tu número</span><strong id="myNum">—</strong></div>
+    <div class="statusline" id="myStatus">—</div>
+    <div class="grid3">
+      <div class="stat"><span>Van en</span><strong id="curNum">—</strong></div>
+      <div class="stat"><span>Delante de ti</span><strong id="ahead">—</strong></div>
+      <div class="stat"><span>Espera aprox.</span><strong id="eta">—</strong></div>
+    </div>
+    <div class="alert hidden" id="nearAlert">🔔 ¡Ya casi es tu turno! Acércate a caja.</div>
+    <div class="alert go hidden" id="goAlert">✅ ¡Es tu turno! Pasa a caja.</div>
+    <div class="btnrow center">
+      <button class="btn ghost" id="btnSound">🔊 Probar sonido</button>
+      <button class="btn ghost" id="btnLeave">Salir / nuevo turno</button>
+    </div>
+    <p class="muted small">Deja esta pestaña abierta. Te avisaremos con sonido + vibración cuando falten 2 turnos.</p>
+    <p class="small" id="pushState">🔔 Activando avisos del sistema…</p>
+  </section>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/ticket.js"></script>
+</body>
+</html>
+

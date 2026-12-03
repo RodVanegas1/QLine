@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cajero · qline</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<main class="wrap">
+  <header class="topbar">
+    <div class="brand"><img src="/logo.svg" alt="qline" class="logo small" /><div><h1>qline · Caja</h1><p class="muted" id="clock">—</p></div></div>
+    <a class="btn ghost" href="/">← inicio</a>
+  </header>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Turno actual</h2>
+      <div class="bignum" id="currentNum">—</div>
+      <div class="row"><span>⏱ Atendiendo hace:</span><strong id="elapsed">0:00</strong></div>
+      <div class="row"><span>👤 Cliente:</span><strong id="servingName">—</strong></div>
+      <div class="row"><span>⏳ Promedio / cliente:</span><strong id="avg">—</strong></div>
+      <div class="row"><span>🧍 En espera:</span><strong id="waitingCount">0</strong></div>
+      <div class="btnrow">
+        <button class="btn" id="btnPrev">◀ Anterior</button>
+        <button class="btn primary" id="btnNext">Siguiente ▶</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" id="btnDone">Terminar</button>
+        <button class="btn ghost" id="btnSkip">Omitir</button>
+        <button class="btn danger" id="btnReset">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="card qr-card">
+      <img id="qrImg" alt="QR" class="qr" />
+      <details class="qr-config">
+        <summary>⚙️</summary>
+        <label class="lbl">Base pública (IP del PC anfitrión)
+          <input id="baseUrl" placeholder="http://192.168.x.x:3000" />
+        </label>
+        <div class="btnrow">
+          <button class="btn" id="btnApplyBase">Aplicar</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>⏭ Siguiente en fila</h2>
+      <div id="waitingList" class="list"><p class="muted">Sin espera.</p></div>
+    </div>
+    <div class="card">
+      <h2>🕘 Historial (duración por cliente)</h2>
+      <div id="history" class="list"><p class="muted">Aún sin atenciones.</p></div>
+    </div>
+  </section>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: qline
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PUBLIC_BASE_URL
+        value: ""
+      - key: VAPID_SUBJECT
+        value: mailto:qline@local
