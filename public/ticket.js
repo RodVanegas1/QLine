@@ -71,19 +71,16 @@ function fmtEta(sec) {
 }
 
 function paintPublic(s) {
-  paintTokenBalance(s.tokensRemaining);
+  paintTurnAvailability(s.canTakeTurn);
 }
 
-function paintTokenBalance(count) {
-  if (!Number.isFinite(Number(count))) return;
-  const remaining = Number(count);
-  $('tokensRemaining').textContent = remaining;
-  $('tokensEmptyMessage').classList.toggle('hidden', remaining > 0);
-  $('btnJoin').disabled = remaining <= 0;
+function paintTurnAvailability(available) {
+  if (typeof available !== 'boolean') return;
+  $('tokensEmptyMessage').classList.toggle('hidden', available);
+  $('btnJoin').disabled = !available;
 }
 
 async function paintTicket(s) {
-  paintTokenBalance(s.tokensRemaining);
   if (!s.mine) return;
   const m = s.mine;
   $('myNum').textContent = '#' + m.number;
@@ -142,9 +139,9 @@ $('btnJoin').onclick = async () => {
   if (!name) return alert('Escribe tu nombre');
   const response = await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
   const r = await response.json();
-  if (r.tokensRemaining != null) paintTokenBalance(r.tokensRemaining);
+  if (typeof r.canTakeTurn === 'boolean') paintTurnAvailability(r.canTakeTurn);
   if (!response.ok) {
-    if (r.tokensRemaining === 0) $('tokensEmptyMessage').classList.remove('hidden');
+    if (r.canTakeTurn === false) $('tokensEmptyMessage').classList.remove('hidden');
     else alert(r.error || 'No se pudo tomar el turno.');
     return;
   }
