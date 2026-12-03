@@ -11,11 +11,10 @@
 <main class="wrap center">
   <img src="/logo.svg" alt="qline" class="logo" />
   <h1>qline · Mi turno</h1>
-  <p class="token-balance">🎟️ Tokens disponibles: <strong id="tokensRemaining">—</strong></p>
-  <p class="alert hidden" id="tokensEmptyMessage">Se agotaron los tokens. Compra más para que los clientes puedan tomar turnos.</p>
 
   <section class="card" id="joinCard">
     <h2>Ingresa tu nombre para tomar turno</h2>
+    <p class="alert hidden" id="tokensEmptyMessage">No hay turnos disponibles en este momento. El cajero debe comprar más para continuar.</p>
     <input id="nameInput" maxlength="60" placeholder="Ej. María" autocomplete="name" />
     <div class="btnrow center">
       <button class="btn primary" id="btnJoin">Tomar mi número</button>
